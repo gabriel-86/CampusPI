@@ -1,0 +1,19 @@
+{
+  "name": "campuspi",
+  "version": "1.0.0",
+  "description": "CampusPI (CPI): token ERC-20 de pontos do campus (Sepolia)",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "hardhat test",
+    "start": "python -m http.server 5600 --directory frontend"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.1.2",
+    "@nomicfoundation/hardhat-ethers": "^3.1.3",
+    "chai": "^4.5.0",
+    "ethers": "^6.17.0",
+    "hardhat": "^2.22.17",
+    "hardhat-gas-reporter": "^1.0.10"
+  }
+}
