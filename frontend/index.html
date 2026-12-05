@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CampusPI — Pontos do Campus</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">CPI</div>
+        <div>
+          <div class="brand-name">CampusPI</div>
+          <div class="brand-sub">Pontos do campus em blockchain</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="netStatus" class="net-status">Carteira desconectada</span>
+        <button id="btnConectar" class="btn btn-primary">Conectar MetaMask</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Participe, ganhe CPI e use no campus</h1>
+      <p>Alunos recebem CampusPI (CPI) em eventos e premiações e gastam na cantina ou na loja de brindes. Token ERC-20 na rede Sepolia.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div id="alertPausa" class="alert alert-warn hidden">O token está pausado pela administração. Transferências e compras estão suspensas.</div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Seu saldo</div><div class="stat-value" id="stSaldo">—</div></div>
+      <div class="stat"><div class="stat-label">Supply total</div><div class="stat-value" id="stSupply">—</div></div>
+      <div class="stat"><div class="stat-label">Teto de emissão</div><div class="stat-value" id="stMax">—</div></div>
+      <div class="stat"><div class="stat-label">Holders</div><div class="stat-value" id="stHolders">—</div></div>
+      <div class="stat"><div class="stat-label">Perfil</div><div class="stat-value stat-small" id="stPerfil">Visitante</div></div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="carteira">Carteira</button>
+      <button class="tab" data-tab="comprar">Comprar</button>
+      <button class="tab" data-tab="premiar">Premiar aluno</button>
+      <button class="tab" data-tab="admin">Administração</button>
+      <button class="tab" data-tab="historico">Histórico</button>
+    </nav>
+
+    <!-- Carteira -->
+    <section class="panel" id="tab-carteira">
+      <h2>Minha carteira</h2>
+      <p class="muted">Conecte a MetaMask para ver seu saldo e transferir CPI.</p>
+      <div class="kv" id="infoCarteira">
+        <div>Endereço</div><div id="cEndereco">—</div>
+        <div>Saldo</div><div id="cSaldo">—</div>
+        <div>Contrato</div><div id="cContrato">—</div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button id="btnAddToken" class="btn btn-outline btn-sm">Adicionar CPI à MetaMask</button>
+      </div>
+
+      <h3 class="sec">Transferir</h3>
+      <div class="grid2">
+        <div class="field"><label>Destinatário</label><input id="trPara" class="input mono" placeholder="0x..." /></div>
+        <div class="field"><label>Quantidade (CPI)</label><input id="trValor" class="input" type="number" min="0" step="any" placeholder="10" /></div>
+      </div>
+      <button id="btnTransferir" class="btn btn-primary">Transferir</button>
+      <div id="txTransferir"></div>
+
+      <h3 class="sec">Queimar tokens (burn)</h3>
+      <p class="muted">Retira CPI de circulação. Usado pela loja depois de receber pagamentos.</p>
+      <div class="row">
+        <input id="burnValor" class="input" type="number" min="0" step="any" placeholder="Quantidade" style="max-width:220px" />
+        <button id="btnBurn" class="btn btn-danger">Queimar</button>
+      </div>
+      <div id="txBurn"></div>
+    </section>
+
+    <!-- Comprar -->
+    <section class="panel hidden" id="tab-comprar">
+      <h2>Comprar na cantina ou na loja de brindes</h2>
+      <p class="muted">O pagamento é feito em CPI direto para a carteira da loja credenciada.</p>
+      <div class="field"><label>Loja</label><select id="cpLoja" class="input"></select></div>
+      <div class="catalogo" id="catalogo"></div>
+      <div class="resumo" id="cpResumo">Selecione um item.</div>
+      <button id="btnComprar" class="btn btn-primary" disabled>Pagar com CPI</button>
+      <div id="txComprar"></div>
+    </section>
+
+    <!-- Premiar -->
+    <section class="panel hidden" id="tab-premiar">
+      <h2>Premiar aluno</h2>
+      <p class="muted">Emite novos CPI (mint) para o aluno. Somente a administração.</p>
+      <div class="grid2">
+        <div class="field"><label>Carteira do aluno</label><input id="prAluno" class="input mono" placeholder="0x..." /></div>
+        <div class="field"><label>Quantidade (CPI)</label><input id="prValor" class="input" type="number" min="0" step="any" placeholder="20" /></div>
+      </div>
+      <div class="field"><label>Motivo</label>
+        <input id="prMotivo" class="input" list="motivos" placeholder="Ex.: Participação na Semana de Computação" />
+        <datalist id="motivos">
+          <option value="Participação em palestra" />
+          <option value="Semana Acadêmica" />
+          <option value="1º lugar no Hackathon" />
+          <option value="Monitoria voluntária" />
+          <option value="Doação de sangue" />
+        </datalist>
+      </div>
+      <button id="btnPremiar" class="btn btn-primary">Premiar</button>
+      <div id="txPremiar"></div>
+    </section>
+
+    <!-- Administração -->
+    <section class="panel hidden" id="tab-admin">
+      <h2>Administração</h2>
+      <p class="muted">Credenciamento de lojas e pausa de emergência. Somente a administração.</p>
+
+      <h3 class="sec">Lojas credenciadas</h3>
+      <div class="list" id="listaLojas"></div>
+      <div class="grid2">
+        <div class="field"><label>Carteira da loja</label><input id="lojaEnd" class="input mono" placeholder="0x..." /></div>
+        <div class="field"><label>Nome</label><input id="lojaNome" class="input" placeholder="Cantina Central" /></div>
+      </div>
+      <button id="btnLoja" class="btn btn-primary">Credenciar loja</button>
+      <div id="txLoja"></div>
+
+      <h3 class="sec">Pausa de emergência</h3>
+      <p>Status atual: <span id="statusPausa" class="tag tag-muted">—</span></p>
+      <button id="btnPausa" class="btn btn-danger">Pausar token</button>
+      <div id="txPausa"></div>
+    </section>
+
+    <!-- Histórico -->
+    <section class="panel hidden" id="tab-historico">
+      <h2>Histórico</h2>
+      <p class="muted">Eventos lidos direto da blockchain.</p>
+      <button id="btnAtualizar" class="btn btn-outline btn-sm">Atualizar</button>
+      <div class="list" id="listaHistorico"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><b>CampusPI (CPI)</b> · ERC-20 na Ethereum Sepolia</div>
+      <div id="footerContrato"></div>
+    </div>
+    <div class="footer-disclaimer">Projeto acadêmico da disciplina Blockchain, Smart Contracts e Web3. Rede de teste: os tokens não têm valor financeiro.</div>
+  </footer>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="ethers.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script src="abi.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
